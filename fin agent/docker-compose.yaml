@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  event_mesh:
+    image: confluentinc/cp-kafka:latest
+    environment:
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://event_mesh:9092
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+    ports:
+      - "9092:9092"
+
+  vector_memory:
+    image: ankane/pgvector:latest
+    environment:
+      POSTGRES_USER: finance_admin
+      POSTGRES_PASSWORD: secure_password
+      POSTGRES_DB: knowledge_graph
+    ports:
+      - "5432:5432"
+
+  short_term_memory:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  orchestrator_backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      - event_mesh
+      - vector_memory
+      - short_term_memory
+
+  control_room_frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - orchestrator_backend

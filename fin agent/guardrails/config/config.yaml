@@ -1,0 +1,25 @@
+models:
+  - type: main
+    engine: openai
+    model: gpt-4-turbo
+
+rails:
+  # 1. Input Rails: Block malicious prompts before inference
+  input:
+    flows:
+      - check jailbreak
+      - check unauthorized domain
+
+  # 2. Output Rails: Validate the AI's response before sending it back
+  output:
+    flows:
+      - check financial assertion
+
+  # 3. Execution Rails: Validate tool inputs
+  execution:
+    flows:
+      - check transaction limits
+
+actions:
+  - name: verify_transaction_limit
+    path: custom_actions.verify_transaction_limit
